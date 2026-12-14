@@ -8,6 +8,7 @@
   "main": "src/host.js",
   "exports": {
     ".": "./src/host.js",
+    "./opencode": "./opencode/index.js",
     "./client": "./client/client.js",
     "./cordis.patch.yml": "./cordis.patch.yml",
     "./package.json": "./package.json"

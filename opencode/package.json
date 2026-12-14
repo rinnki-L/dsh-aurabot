@@ -1,0 +1,14 @@
+{
+  "name": "aurabot-openchamber-plugin",
+  "version": "1.3.4-openchamber.0",
+  "description": "Aurabot 作为 OpenChamber / OpenCode 插件运行",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "exports": {
+    ".": "./index.js"
+  },
+  "dependencies": {
+    "@opencode/plugin": "^2.5.1"
+  }
+}
