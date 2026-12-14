@@ -178,7 +178,8 @@ export function createDshAdapter(oc, options = {}) {
   }
 
   async function runTurn(agent, msg) {
-    const myTurn = ++turn
+    const myTurn = (agent.turn = (agent.turn || 0) + 1)
+    console.info(`[aurabot] turn ${myTurn} start agent=${agent.id} preset=${agent.preset}`)
     const content = Array.isArray(msg?.content) ? msg.content : []
     const texts = content.filter((c) => c?.type === 'text').map((c) => c.text)
     const inputText = texts.at(-1) || ''
@@ -205,13 +206,19 @@ export function createDshAdapter(oc, options = {}) {
       if (!agent.ocSessionId && oc.session?.create) {
         const created = await oc.session.create({ title: `Aurabot · ${agent.id.slice(-8)}`, agent: options.agent || 'aurabot' })
         agent.ocSessionId = created?.id || created?.data?.id || created?.sessionID
+        console.info(`[aurabot] turn ${myTurn} ocSession=${agent.ocSessionId}`)
       }
       if (!agent.ocSessionId) throw new Error('OpenCode 没有 session.create，无法创建会话')
 
       await oc.session.prompt({ sessionID: agent.ocSessionId, text: prompt || '（空消息）' })
+      console.info(`[aurabot] turn ${myTurn} prompted`)
       try { await oc.session.wait({ sessionID: agent.ocSessionId }) } catch {}
+      console.info(`[aurabot] turn ${myTurn} waited`)
       const messages = await oc.session.context({ sessionID: agent.ocSessionId })
-      const reply = assistantTextFrom(messages?.data || messages) || '（模型没有返回文字）'
+      const rows = messages?.data || messages
+      console.info(`[aurabot] turn ${myTurn} context rows=${Array.isArray(rows) ? rows.length : typeof rows}`)
+      const reply = assistantTextFrom(rows) || '（模型没有返回文字）'
+      console.info(`[aurabot] turn ${myTurn} reply=${reply.slice(0, 60)}`)
 
       emit('session/event', agent.session, {
         type: 'assistant/message',
