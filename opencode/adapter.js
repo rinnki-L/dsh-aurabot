@@ -24,14 +24,16 @@ function assistantTextFrom(messages) {
   for (let i = messages.length - 1; i >= 0; i--) {
     const m = messages[i]
     const info = m?.info || m
-    const role = info?.role || m?.role
+    const role = info?.role || m?.role || m?.type
     if (role !== 'assistant' && role !== 'model') continue
-    const parts = m?.parts || info?.parts || m?.content || info?.content
+    const parts = m?.content || info?.content || m?.parts || info?.parts
     let text = ''
     if (Array.isArray(parts)) {
       for (const p of parts) {
         if (typeof p === 'string') text += p
-        else if (p?.type === 'text' || p?.type === 'output_text') text += p.text || p.content || ''
+        else if (p?.type === 'text' || p?.type === 'output_text') {
+          text += p.text ?? p.value ?? p.content ?? ''
+        }
       }
     } else if (typeof parts === 'string') text = parts
     if (!text && typeof m?.text === 'string') text = m.text
